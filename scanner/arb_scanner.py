@@ -26,6 +26,12 @@ from typing import Iterable
 
 API_BASE = "https://api.the-odds-api.com/v4"
 
+# Licensed books The Odds API covers, by state. Pass e.g. --bookmakers PA.
+# (8 books = 1 region of credit cost.) Offshore books like Bovada are left out on purpose.
+STATE_BOOKS = {
+    "PA": "fanduel,draftkings,betmgm,williamhill_us,betrivers,fanatics,espnbet,betparx",
+}
+
 
 # --------------------------------------------------------------------------
 # Odds API client
@@ -277,7 +283,8 @@ def parse_args(argv=None):
                         "one call each), or a comma list of sport keys like basketball_nba,americanfootball_nfl")
     p.add_argument("--regions", default="us", help="us, us2, uk, eu, au (comma list). Each region multiplies cost.")
     p.add_argument("--bookmakers", default=None,
-                   help="Comma list of bookmaker keys you can actually bet at (overrides --regions)")
+                   help="Comma list of bookmaker keys you can actually bet at, or a state code like PA "
+                        "(overrides --regions)")
     p.add_argument("--exclude", default="", help="Comma list of bookmaker keys to ignore")
     p.add_argument("--markets", default="h2h", help="h2h,spreads,totals. Each market multiplies cost.")
     p.add_argument("--stake", type=float, default=100, help="Total amount to split across the legs")
@@ -351,6 +358,8 @@ def scan_once(args) -> list[Arb]:
 def main(argv=None):
     args = parse_args(argv)
     load_dotenv()
+    if args.bookmakers and args.bookmakers.upper() in STATE_BOOKS:
+        args.bookmakers = STATE_BOOKS[args.bookmakers.upper()]
     print("Read-only scanner: it never places bets. Always re-check both prices on the books before betting.")
     while True:
         scan_once(args)

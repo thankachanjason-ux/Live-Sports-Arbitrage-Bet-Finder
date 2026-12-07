@@ -20,8 +20,9 @@ python arb_scanner.py --sample sample_odds.json --markets h2h,spreads,totals
 # Live: next games across all sports, US books, moneylines (1 credit per scan)
 python arb_scanner.py
 
-# Only books you actually have accounts with, more markets, log to CSV
-python arb_scanner.py --bookmakers fanduel,draftkings,betmgm,williamhill_us,espnbet,fanatics \
+# Pennsylvania-licensed books (FanDuel, DraftKings, BetMGM, Caesars, BetRivers, Fanatics,
+# theScore Bet, betPARX), more markets, log to CSV. Or list your own bookmaker keys.
+python arb_scanner.py --bookmakers PA \
     --markets h2h,spreads,totals --stake 200 --csv arbs.csv
 
 # See what a scan would cost before spending credits
