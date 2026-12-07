@@ -8,7 +8,7 @@ to put on each side. **It never logs in to a sportsbook and never places a bet.*
 
 ```bash
 pip install -r requirements.txt
-export ODDS_API_KEY=your_key      # free key: https://the-odds-api.com
+echo "ODDS_API_KEY=your_key" > .env   # free key: https://the-odds-api.com (.env is gitignored)
 ```
 
 ## Run

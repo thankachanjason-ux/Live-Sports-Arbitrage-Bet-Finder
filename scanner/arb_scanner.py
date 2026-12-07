@@ -298,6 +298,18 @@ def _sport_keys(api: OddsAPI, spec: str) -> list[str]:
     return [s.strip() for s in spec.split(",") if s.strip()]
 
 
+def load_dotenv(path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")) -> None:
+    """Load KEY=value lines from a .env file next to this script (never committed)."""
+    if not os.path.exists(path):
+        return
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
 def scan_once(args) -> list[Arb]:
     markets = [m.strip() for m in args.markets.split(",") if m.strip()]
     exclude = {b.strip() for b in args.exclude.split(",") if b.strip()}
@@ -338,6 +350,7 @@ def scan_once(args) -> list[Arb]:
 
 def main(argv=None):
     args = parse_args(argv)
+    load_dotenv()
     print("Read-only scanner: it never places bets. Always re-check both prices on the books before betting.")
     while True:
         scan_once(args)
