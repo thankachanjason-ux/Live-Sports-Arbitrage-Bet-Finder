@@ -27,8 +27,10 @@ from typing import Iterable
 API_BASE = "https://api.the-odds-api.com/v4"
 
 # Licensed books The Odds API covers, by state. Pass e.g. --bookmakers PA.
-# (8 books = 1 region of credit cost.) Offshore books like Bovada are left out on purpose.
+# (Up to 10 books = 1 region of credit cost.) Offshore books like Bovada are left out on purpose.
+# NC also has bet365 and Underdog, which The Odds API does not cover for the US.
 STATE_BOOKS = {
+    "NC": "fanduel,draftkings,betmgm,williamhill_us,fanatics,espnbet",
     "PA": "fanduel,draftkings,betmgm,williamhill_us,betrivers,fanatics,espnbet,betparx",
 }
 
