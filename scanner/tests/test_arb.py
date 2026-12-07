@@ -46,3 +46,7 @@ def test_mixed_2way_3way_h2h_skipped():
 def test_exclude_books():
     arbs = find_arbs(load(), ["h2h"], exclude_books={"draftkings"})
     assert all(l.bookmaker != "draftkings" for a in arbs for l in a.legs)
+
+def test_include_books():
+    arbs = find_arbs(load(), ["h2h", "totals"], include_books={"fanduel", "draftkings"})
+    assert arbs and all(l.bookmaker in {"fanduel", "draftkings"} for a in arbs for l in a.legs)

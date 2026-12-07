@@ -190,12 +190,15 @@ def find_arbs(
     max_profit_pct: float = 15.0,
     round_to: float = 0.01,
     exclude_books: set[str] | None = None,
+    include_books: set[str] | None = None,
 ) -> list[Arb]:
     exclude_books = exclude_books or set()
     arbs: list[Arb] = []
     for ev in events:
-        if exclude_books:
-            ev = dict(ev, bookmakers=[b for b in ev.get("bookmakers", []) if b.get("key") not in exclude_books])
+        if exclude_books or include_books:
+            ev = dict(ev, bookmakers=[b for b in ev.get("bookmakers", [])
+                                      if b.get("key") not in exclude_books
+                                      and (not include_books or b.get("key") in include_books)])
         for mkey in markets:
             if mkey == "h2h" and not _h2h_consistent(ev):
                 continue
@@ -356,7 +359,11 @@ def scan_once(args) -> list[Arb]:
               f"Credits used {api.used}, remaining {api.remaining}.")
         if books:
             print("Bookmakers:", ", ".join(sorted(books)))
-    arbs = find_arbs(events, markets, args.stake, args.min_profit, args.max_profit, args.round_to, exclude)
+    if args.include:
+        have = sorted({b["key"] for e in events for b in e.get("bookmakers", [])} & args.include)
+        print("Comparing your state's books:", ", ".join(have) or "none returned")
+    arbs = find_arbs(events, markets, args.stake, args.min_profit, args.max_profit, args.round_to, exclude,
+                     args.include)
     print_arbs(arbs, args.stake)
     if args.csv and arbs:
         write_csv(arbs, args.csv)
@@ -366,8 +373,12 @@ def scan_once(args) -> list[Arb]:
 def main(argv=None):
     args = parse_args(argv)
     load_dotenv()
+    args.include = None
     if args.bookmakers and args.bookmakers.upper() in STATE_BOOKS:
-        args.bookmakers = STATE_BOOKS[args.bookmakers.upper()]
+        # Fetch the whole region and filter locally: asking the API for a book list that
+        # includes a book with no odds up can come back with no odds at all.
+        args.include = set(STATE_BOOKS[args.bookmakers.upper()].split(","))
+        args.bookmakers = None
     print("Read-only scanner: it never places bets. Always re-check both prices on the books before betting.")
     while True:
         scan_once(args)
