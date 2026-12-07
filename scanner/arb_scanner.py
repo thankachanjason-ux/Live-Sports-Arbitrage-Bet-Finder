@@ -297,6 +297,7 @@ def parse_args(argv=None):
     p.add_argument("--csv", default=None, help="Append results to this CSV file")
     p.add_argument("--watch", type=int, default=0, help="Re-scan every N seconds (watch the quota!)")
     p.add_argument("--sample", default=None, help="Read odds from a JSON file instead of the API (no key needed)")
+    p.add_argument("--save-raw", default=None, help="Also save the raw API response (JSON) to this file")
     p.add_argument("--dry-run", action="store_true", help="Show what would be fetched and the credit cost, then stop")
     return p.parse_args(argv)
 
@@ -347,9 +348,14 @@ def scan_once(args) -> list[Arb]:
                 events.extend(api.odds(sk, args.regions, ",".join(markets), args.bookmakers))
             except Exception as e:  # keep scanning other sports; never echo the URL (it holds the key)
                 print(f"  ! {sk}: {type(e).__name__}: {str(e).replace(key, '***')}", file=sys.stderr)
+        if args.save_raw:
+            with open(args.save_raw, "w") as f:
+                json.dump(events, f, indent=1)
         books = {b["key"] for e in events for b in e.get("bookmakers", [])}
         print(f"Got {len(events)} events from {len(books)} bookmakers. "
               f"Credits used {api.used}, remaining {api.remaining}.")
+        if books:
+            print("Bookmakers:", ", ".join(sorted(books)))
     arbs = find_arbs(events, markets, args.stake, args.min_profit, args.max_profit, args.round_to, exclude)
     print_arbs(arbs, args.stake)
     if args.csv and arbs:
